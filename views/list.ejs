@@ -22,21 +22,21 @@
             let row = rows[i];
         %>
         <tr>
-            <td><% row.idx &></td>
-            <td><% row.userid &></td>
-            <td><% row.title &></td>
-            <td><% row.reg_date &></td>
-            <td><% row.hit &></td>
+            <td><%= row.idx &></td>
+            <td><%= row.userid &></td>
+            <td><a href=" /board/view/<%= row.idx &>"><%= row.title &></a></td>
+            <td><%= row.reg_date &></td>
+            <td><%= row.hit &></td>
         </tr>
         <% } %>
     </table>
     <%
-        let prev = page-1
-        let next = page+1
+        let prev = Number(page)-1;
+        let next = Number(page)+1;
     %>
     <table>
         <tr>
-            <td>
+            <td width="33%">
                 <% if( prev >= 0) { %>
                 <a href="/board/list/<%= prev %>">[이전]</a>
                 <% } %>
