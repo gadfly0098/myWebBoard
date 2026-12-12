@@ -6,7 +6,7 @@
     <title>게시판</title>
 </head>
 <style>
-    table {width : 600px; }
+    table { width : 600px; }
 </style>
 <body>
     <h1> 게시판 </h1>
@@ -14,25 +14,25 @@
         <tr>
             <th>글번호</th>
             <th>작성자</th>
-            <th>제목</th>
+            <th>제 목</th>
             <th>작성일</th>
             <th>조회</th>
         </tr>
-        <% for(let i = 0 ; i < rows. length ; i++ ) {
+        <% for(let i = 0 ; i < rows.length ; i++ ) {
             let row = rows[i];
         %>
         <tr>
-            <td><%= row.idx &></td>
-            <td><%= row.userid &></td>
-            <td><a href=" /board/view/<%= row.idx &>"><%= row.title &></a></td>
-            <td><%= row.reg_date &></td>
-            <td><%= row.hit &></td>
+            <td><%= row.idx %></td>
+            <td><%= row.userid %></td>
+            <td><a href=" /board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <td><%= row.reg_date %></td>
+            <td><%= row.hit %></td>
         </tr>
         <% } %>
     </table>
     <%
-        let prev = Number(page)-1;
-        let next = Number(page)+1;
+        let prev = page-1;
+        let next = page+1;
     %>
     <table>
         <tr>
@@ -42,7 +42,7 @@
                 <% } %>
             </td>
             <td></td>
-            <td>
+            <td width="33%">
                 <% if( next < totalPage ) { %>
                 <a href="/board/list/<%= next %>">[다음]</a>
                 <% } %>
