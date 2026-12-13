@@ -113,7 +113,14 @@ router.route('/edit/:idx')
         let sql = `select * from board where idx = ${idx}`;
         let [rows] = await dbConn.query(sql);
         if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');
-        return res. render('edit', { row: rows[0] });
+        
+        //게시글 작성자 본인 여부 확인
+        if(rows[0].userid !== req.session.userid) {
+            return res.status(403).send('게시글 작성자만 수정할 수 있습니다.');
+        }
+        return res.render('edit', { row: rows[0] });
+        //과제 요구사항
+        
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류:');
@@ -123,16 +130,31 @@ router.route('/edit/:idx')
     //글 번호 파라미터
     let idx = req.params.idx;
     // post data 열기
-    const {userid, title, content} = req.body;
-    if( !userid || !title || !content ) {
+
+    //수정할 제목과 내용만 전달받음----------> 과제 요구사항 수정
+    const {title, content} = req.body;
+    if( !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
+    // 로그인 세션에서 사용자 ID 가져오기
+    const loginUserid = req.session.userid;// 과제 요구사항 수정
+
     // mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
-    // 글 수정
     try{
-        let sql =`update board set title='${title}', content='${content}' where idx= ${idx}`;
-        let [results] = await dbConn.query(sql);
+        // 실제 게시글 작성자 조회------->과제 요구사항 수정
+        let checkSql = `select userid from board where idx = ?`;
+        let [rows] = await dbConn.query(checkSql, [idx]);
+        if(rows.length == 0) {
+            return res.status(404).send('글이 존재하지 않습니다.');
+        }
+        //게시글 작성자 본인 여부 확인------->과제 요구사항 수정
+        if(rows[0].userid !== loginUserid) {
+            return res.status(403).send('게시글 작성자만 수정할 수 있습니다.');
+        }
+        //작성자 본인인 경우에만 게시글 수정-------> 과제 요구사항 수정
+        let sql = `update board set title = ?, content = ? where idx = ?`;
+        let [results] = await dbConn.query(sql, [title, content, idx]);
         return res.render('edit_res', {error:false});
     }catch(err){
         console.error('업데이트 쿼리 실행 오류:',err);
@@ -143,20 +165,51 @@ router.route('/edit/:idx')
 router.route('/del/:idx')
 .get(async (req, res)=>{
     let idx = req.params.idx;
-    return res.render('del');
+
+    // mysql 모듈 불러오기
+    const dbConn = require('../db/dbConnect');
+
+    try{
+        //삭제할 게시글 조회------->과제 요구사항 수정
+        let sql = `select * from board where idx = ?`;
+        let [rows] = await dbConn.query(sql, [idx]);
+        if(rows.length == 0) {
+            return res.status(404).send('글이 존재하지 않습니다.');
+        }
+        //게시글 작성자 본인 여부 확인------->과제 요구사항 수정
+        if(rows[0].userid !== req.session.userid) {
+            return res.status(403).send('게시글 작성자만 삭제할 수 있습니다.');
+        }
+        return res.render('del');
+    }catch(err){
+        console.error('삭제할 게시글 조회 오류:', err);
+        return res.status(400).send('글 조회 오류');
+    }
 })
 .post(async (req, res)=>{
     let idx = req.params.idx;
-
+    //로그인 세션에서 사용자 ID 가져오기------->과제 요구사항 수정
+    const loginUserid = req.session.userid;
     // mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
     // 글 삭제
     try{
-        let sql =`delete from board where idx = ${idx}`;
-        let [results] = await dbConn.query(sql);
+        //실제 게시글 작성자 조회----->과제 요구사항 수정
+        let checkSql = `select userid from board where idx = ?`;
+        let [rows] = await dbConn.query(checkSql, [idx]);
+        if(rows.length == 0) {
+            return res.status(404).send('글이 존재하지 않습니다.');
+        }
+        //게시글 작성자 본인 여부 확인------->과제 요구사항 수정
+        if(rows[0].userid !== loginUserid) {
+            return res.status(403).send('게시글 작성자만 삭제할 수 있습니다.');
+        }
+        //작성자 본인인 경우에만 게시글 삭제-------> 과제 요구사항 수정
+        let sql = `delete from board where idx = ?`;
+        let [results] = await dbConn.query(sql, [idx]);
         return res.render('del_res', {error:false});
     }catch(err){
-        console.error('업데이트 쿼리 실행 오류:',err);
+        console.error('게시글 삭제 오류:',err);
         return res.render('del_res', {error:true});
     }
 });
