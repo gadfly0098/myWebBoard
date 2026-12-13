@@ -70,6 +70,8 @@ router.route('/list{/*page}') //선택적 파라메터로 page 받기
 router.route('/view/:idx')
 .get(async (req, res)=>{
     let idx = req.params.idx;
+    // 글 보기 진입 전 목록 페이지 번호 기억-----과제 요구사항
+    let page = Number(req.query.page) || 0;
     //db 연결
     let dbConn = require('../db/dbConnect');
 
@@ -82,9 +84,19 @@ router.route('/view/:idx')
         let sql = `select * from board where idx = ${idx}`;
         let [rows] = await dbConn.query(sql);
         if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');
+        // 작성자 본인이 아닌 경우 조회수 1 증가-------> 과제 요구사항
+        if (rows[0].userid !== req.session.userid) {
+            let hitSql = `update board set hit = hit + 1 where idx = ?`;
+            await dbConn.query(hitSql, [idx]);
+            // 증가된 조회수 반영
+            rows[0].hit = Number(rows[0].hit) + 1;
+        }
+        //--------> 과제 요구사항
+
         //줄바꿈 처리
         rows[0].content = nl2br(rows[0].content);
-        return res. render('view', { row: rows[0] });
+        // 글보기 화면에 목록 페이지 번호 전달
+        return res.render('view', { row: rows[0], page: page });
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류:');
