@@ -96,7 +96,8 @@ router.route('/view/:idx')
         //줄바꿈 처리
         rows[0].content = nl2br(rows[0].content);
         // 글보기 화면에 목록 페이지 번호 전달
-        return res.render('view', { row: rows[0], page: page });
+        // [과제 추가] 로그인 사용자 ID를 상세보기 화면에 전달
+        return res.render('view', {row: rows[0],page: page,userid: req.session.userid});
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류:');

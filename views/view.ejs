@@ -35,10 +35,14 @@
             </tr>
         </table>
         <table>
+            <!--게시글 작성자에게만 수정·삭제 링크 표시 -->
+            <% if (row.userid === userid) { %>
             <tr>
                 <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
                 <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
             </tr>
+            <% } %>
+            <!-- 과제 요구사항 수정 -->
             <!-- 기존 목록 페이지로 복귀 -->
             <tr>
                 <td colspan="2"><a href="/board/list/<%= page %>">[목록]</a></td>
