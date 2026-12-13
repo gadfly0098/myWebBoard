@@ -10,7 +10,11 @@ router.route('/write')
 })
 .post(async(req, res) => {
 // post data 열기
-    const {userid, title, content} = req.body;
+
+    // 로그인 세션에서 작성자 id 자동 지정 
+    const userid = req.session.userid;
+    const {title, content} = req.body;
+    //-----------> 과제 추가
     if( !userid || !title || !content ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }

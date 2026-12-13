@@ -65,7 +65,7 @@ router.route('/login')
         // 세션에 인증 정보 저장
         req.session.userid = userid;
         req.session.name = name;
-        return res.render('login_res', {error:false, name: name});
+        return res.redirect('/board/list'); // 로그인 후 목록 페이지로 이동--->과제 요구사항
     } catch(err) { 
         console.error('쿼리 실행 오류:', err);
         return res.status(400).send('쿼리 실행 오류');

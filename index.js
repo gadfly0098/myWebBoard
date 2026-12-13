@@ -12,10 +12,8 @@ const app = express();
 //포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
-app.get('/', (req, res) => {
-    res.status(200);
-    res.send('myWebBoard');
-});
+//myWebBoard 루트 라우트 위치 변경
+
 // 뷰 엔진 설정
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -37,6 +35,22 @@ app.use( session({
         maxAge: 1000*60*60*24
     }
 }));
+
+// myWeBoard 삭제 후 로그인 메인 페이지----과제 요구사항
+app.get('/', (req, res) => {
+    if(req.session.userid) {
+        return res.redirect('/board/list');
+    }
+    return res.redirect('/users/login');
+});
+
+// 게시판 로그인 확인-----과제 요구사항
+app.use('/board', (req, res, next) => {
+    if(!req.session.userid) {
+        return res.redirect('/users/login');
+    }
+    next();
+});
 
 //라우터 미들웨어 등록
 app.use('/users', require('./routes/userRoutes'));
