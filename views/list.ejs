@@ -38,17 +38,28 @@
         let prev = page-1;
         let next = page+1;
     %>
+        <!-- 페이지 번호 표시 =과제 추가기능 수정 코드 -->
     <table>
         <tr>
-            <td width="33%">
-                <% if( prev >= 0) { %>
-                <a href="/board/list/<%= prev %>">[이전]</a>
+            <td width="20%">
+                <% if(prev >= 0) { %>
+                    <a href="/board/list/<%= prev %>">[이전]</a>
                 <% } %>
             </td>
-            <td></td>
-            <td width="33%">
-                <% if( next < totalPage ) { %>
-                <a href="/board/list/<%= next %>">[다음]</a>
+
+            <td width="60%" style="text-align:center;">
+                <% for(let i = 0; i < totalPage; i++) { %>
+                    <% if(i === page) { %>
+                        <strong>[<%= i + 1 %>]</strong>
+                    <% } else { %>
+                        <a href="/board/list/<%= i %>">[<%= i + 1 %>]</a>
+                    <% } %>
+                <% } %>
+            </td>
+
+            <td width="20%" style="text-align:right;">
+                <% if(next < totalPage) { %>
+                    <a href="/board/list/<%= next %>">[다음]</a>
                 <% } %>
             </td>
         </tr>

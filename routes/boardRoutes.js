@@ -34,7 +34,7 @@ router.route('/write')
 //글 목록
 router.route('/list{/*page}') //선택적 파라메터로 page 받기
 .get(async (req, res)=>{
-    let page = req.params.page || 0; //페이지 받기
+    let page = Number(req.params.page) || 0; //페이지 받기---> 과제 추가 기능 코드 수정 
     //변수 설정
     let totalCount = 0; //전체 글의 수
     let pageCount = 5; //페이지 당 글의 수
