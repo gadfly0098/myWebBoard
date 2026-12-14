@@ -104,6 +104,12 @@ router.route('/list{/*page}')
     //검색 조건 전달받기 -----> 추가 기능
     let searchType = req.query.searchType || 'title';
     let keyword = (req.query.keyword || '').trim();
+    // 기능 추가=====> 게시글 정렬 기준 전달받기
+    let sort = req.query.sort || 'latest';
+    // 허용된 정렬 기준인지 확인
+    if (!['latest', 'oldest', 'views', 'likes'].includes(sort)) {
+        sort = 'latest';
+    }
     //허용된 검색 유형인지 확인 ------> 추가 기능
     if (!['title', 'userid', 'titleContent'].includes(searchType)) {
         searchType = 'title';
@@ -113,6 +119,8 @@ router.route('/list{/*page}')
     let totalPage = 0;
     let offset = 0;
     let dbConn = require('../db/dbConnect');
+    // 추가 기능 ====> 정렬 SQL 변수
+    let orderSql = '';
     //검색 조건에 따른 WHERE 절 생성 ---------> 추가 기능
     let whereSql = '';
     let searchParams = [];
@@ -145,6 +153,27 @@ router.route('/list{/*page}')
             page = totalPage - 1;
         }
         offset = page * pageCount;
+        // 추가 기능 ===> 정렬 기준에 따른 SQL 설정
+        if (sort === 'latest') {
+            orderSql = 'ORDER BY reg_date DESC, idx DESC';
+        }
+        else if (sort === 'oldest') {
+            orderSql = 'ORDER BY reg_date ASC, idx ASC';
+        }
+        else if (sort === 'views') {
+            orderSql = 'ORDER BY hit DESC, idx DESC';
+        }
+        else if (sort === 'likes') {
+            orderSql = `
+                ORDER BY (
+                    SELECT COUNT(*)
+                    FROM reactions
+                    WHERE reactions.target_type = 'board'
+                    AND reactions.target_idx = board.idx
+                    AND reactions.reaction_type = 'like'
+                ) DESC, idx DESC
+            `;
+        }
     } catch(err) {
         console.error('전체 글수 조회 오류:', err);
         return res.status(400).send('전체 글 수 조회 오류');
@@ -155,7 +184,7 @@ router.route('/list{/*page}')
             SELECT idx, userid, title, reg_date, hit
             FROM board
             ${whereSql}
-            ORDER BY idx DESC
+            ${orderSql}
             LIMIT ?, ?
         `;
         let [rows] = await dbConn.query(
@@ -167,7 +196,8 @@ router.route('/list{/*page}')
             page: page,
             totalPage: totalPage,
             searchType: searchType,
-            keyword: keyword
+            keyword: keyword,
+            sort: sort
         });
     } catch(err) {
         console.error(`${page} 페이지 글 목록 조회 오류:`, err);
