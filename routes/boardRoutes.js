@@ -141,21 +141,86 @@ router.route('/view/:idx')
         //--------> 과제 요구사항
         
         // 추가 기능 =======>해당 게시글의 댓글 조회
-        let commentSql = `
-            SELECT idx, userid, content, reg_date
-            FROM comments
-            WHERE board_idx = ?
-            ORDER BY idx ASC
+        
+        // [과제 추가] 게시글 좋아요·싫어요 개수 조회
+        let boardReactionSql = `
+            SELECT
+                COUNT(CASE WHEN reaction_type = 'like' THEN 1 END) AS likeCount,
+                COUNT(CASE WHEN reaction_type = 'dislike' THEN 1 END) AS dislikeCount
+            FROM reactions
+            WHERE target_type = 'board' AND target_idx = ?
         `;
+        let [boardReactionRows] = await dbConn.query(boardReactionSql, [idx]);
 
-        let [commentRows] = await dbConn.query(commentSql, [idx]);
+        // [과제 추가] 현재 로그인 사용자의 게시글 반응 조회
+        let myBoardReactionSql = `
+            SELECT reaction_type
+            FROM reactions
+            WHERE target_type = 'board'
+              AND target_idx = ?
+              AND userid = ?
+        `;
+        let [myBoardReactionRows] = await dbConn.query(
+            myBoardReactionSql,
+            [idx, req.session.userid]
+        );
+
+        //기능 추가 =====> 댓글별 좋아요·싫어요 개수 및 내 반응 조회
+        let commentSql = `
+            SELECT
+                c.idx,
+                c.userid,
+                c.content,
+                c.reg_date,
+                (
+                    SELECT COUNT(*)
+                    FROM reactions r
+                    WHERE r.target_type = 'comment'
+                      AND r.target_idx = c.idx
+                      AND r.reaction_type = 'like'
+                ) AS likeCount,
+                (
+                    SELECT COUNT(*)
+                    FROM reactions r
+                    WHERE r.target_type = 'comment'
+                      AND r.target_idx = c.idx
+                      AND r.reaction_type = 'dislike'
+                ) AS dislikeCount,
+                (
+                    SELECT r.reaction_type
+                    FROM reactions r
+                    WHERE r.target_type = 'comment'
+                      AND r.target_idx = c.idx
+                      AND r.userid = ?
+                ) AS myReaction
+            FROM comments c
+            WHERE c.board_idx = ?
+            ORDER BY c.idx ASC
+        `;
+        let [commentRows] = await dbConn.query(
+            commentSql,
+            [req.session.userid, idx]
+        );
+
         //줄바꿈 처리
         rows[0].content = nl2br(rows[0].content);
         // 글보기 화면에 목록 페이지 번호 전달
 
         //로그인 사용자 ID를 상세보기 화면에 전달----->과제 요구사항 수정
-        // 추가 기능 ====> 검색 조건을 상세보기 화면으로 전달, 댓글목록
-        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, searchType: searchType, keyword: keyword, comments: commentRows});
+        //추가 기능===> 게시글,댓글+반응 정보 표시
+        return res.render('view', {
+            row: rows[0],
+            page: page,
+            userid: req.session.userid,
+            searchType: searchType,
+            keyword: keyword,
+            comments: commentRows,
+            boardLikeCount: boardReactionRows[0].likeCount,
+            boardDislikeCount: boardReactionRows[0].dislikeCount,
+            boardMyReaction: myBoardReactionRows.length > 0
+                ? myBoardReactionRows[0].reaction_type
+                : null
+        });
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류:');
@@ -218,6 +283,100 @@ router.route('/comment/delete/:commentIdx')
     } catch(err) {
         console.error('댓글 삭제 오류:', err);
         return res.status(400).send('댓글 삭제 중 오류가 발생했습니다.');
+    }
+});
+// 추가 기능=====> 게시글 및 댓글 좋아요·싫어요 처리
+router.route('/reaction/:targetType/:targetIdx/:reactionType')
+.post(async (req, res) => {
+    let targetType = req.params.targetType;
+    let targetIdx = req.params.targetIdx;
+    let reactionType = req.params.reactionType;
+    let userid = req.session.userid;
+    const dbConn = require('../db/dbConnect');
+    let conn;
+    // 허용된 대상 및 반응 종류인지 확인
+    if (!['board', 'comment'].includes(targetType)) {
+        return res.status(400).send('잘못된 반응 대상입니다.');
+    }
+    if (!['like', 'dislike'].includes(reactionType)) {
+        return res.status(400).send('잘못된 반응 종류입니다.');
+    }
+    try {
+        conn = await dbConn.getConnection();
+        await conn.beginTransaction();
+        let boardIdx;
+        // 반응 대상 게시글 또는 댓글 존재 여부 확인
+        if (targetType === 'board') {
+            let [rows] = await conn.query(
+                'SELECT idx FROM board WHERE idx = ?',
+                [targetIdx]
+            );
+            if (rows.length === 0) {
+                await conn.rollback();
+                return res.status(404).send('게시글이 존재하지 않습니다.');
+            }
+            boardIdx = rows[0].idx;
+        } else {
+            let [rows] = await conn.query(
+                'SELECT board_idx FROM comments WHERE idx = ?',
+                [targetIdx]
+            );
+            if (rows.length === 0) {
+                await conn.rollback();
+                return res.status(404).send('댓글이 존재하지 않습니다.');
+            }
+            boardIdx = rows[0].board_idx;
+        }
+        // 현재 사용자의 기존 반응 확인
+        let checkSql = `
+            SELECT idx, reaction_type
+            FROM reactions
+            WHERE target_type = ?
+              AND target_idx = ?
+              AND userid = ?
+            FOR UPDATE
+        `;
+        let [existingRows] = await conn.query(
+            checkSql,
+            [targetType, targetIdx, userid]
+        );
+        if (existingRows.length > 0) {
+
+            // 같은 버튼을 다시 누르면 반응 취소
+            if (existingRows[0].reaction_type === reactionType) {
+                await conn.query(
+                    'DELETE FROM reactions WHERE idx = ?',
+                    [existingRows[0].idx]
+                );
+            } else {
+                // 반대 버튼을 누르면 기존 반응 변경
+                await conn.query(
+                    'UPDATE reactions SET reaction_type = ? WHERE idx = ?',
+                    [reactionType, existingRows[0].idx]
+                );
+            }
+        } else {
+            // 기존 반응이 없으면 새로 등록
+            await conn.query(
+                `INSERT INTO reactions
+                    (target_type, target_idx, userid, reaction_type)
+                 VALUES (?, ?, ?, ?)`,
+                [targetType, targetIdx, userid, reactionType]
+            );
+        }
+        await conn.commit();
+        // 반응 처리 후 원래 게시글 상세보기로 이동
+        return res.redirect(`/board/view/${boardIdx}`);
+    } catch(err) {
+        if (conn) {
+            await conn.rollback();
+        }
+        console.error('좋아요·싫어요 처리 오류:', err);
+        return res.status(500).send('반응 처리 중 오류가 발생했습니다.');
+    } finally {
+        if (conn) {
+            conn.release();
+        }
     }
 });
 //글 수정

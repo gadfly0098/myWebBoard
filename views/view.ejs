@@ -34,6 +34,21 @@
                 <td><%- row.content %></td>
             </tr>
         </table>
+         <!--추가 기능=====> 게시글 좋아요·싫어요 -->
+        <div>
+            <form action="/board/reaction/board/<%= row.idx %>/like" method="POST" style="display:inline;">
+                <button type="submit">
+                    <%= boardMyReaction === 'like' ? '👍 좋아요 취소' : '👍 좋아요' %>
+                    (<%= boardLikeCount %>)
+                </button>
+            </form>
+            <form action="/board/reaction/board/<%= row.idx %>/dislike" method="POST" style="display:inline;">
+                <button type="submit">
+                    <%= boardMyReaction === 'dislike' ? '👎 싫어요 취소' : '👎 싫어요' %>
+                    (<%= boardDislikeCount %>)
+                </button>
+            </form>
+        </div>
         <table>
             <!--게시글 작성자에게만 수정·삭제 링크 표시 -->
             <% if (row.userid === userid) { %>
@@ -68,6 +83,24 @@
             </tr>
             <tr>
                 <td><%= comment.content %></td>
+            </tr>
+            <!-- 추가 기능 =====> 댓글 좋아요·싫어요 -->
+            <tr>
+                <td>
+                    <form action="/board/reaction/comment/<%= comment.idx %>/like" method="POST" style="display:inline;">
+                        <button type="submit">
+                            <%= comment.myReaction === 'like' ? '👍 좋아요 취소' : '👍 좋아요' %>
+                            (<%= comment.likeCount %>)
+                        </button>
+                    </form>
+
+                    <form action="/board/reaction/comment/<%= comment.idx %>/dislike" method="POST" style="display:inline;">
+                        <button type="submit">
+                            <%= comment.myReaction === 'dislike' ? '👎 싫어요 취소' : '👎 싫어요' %>
+                            (<%= comment.dislikeCount %>)
+                        </button>
+                    </form>
+                </td>
             </tr>
             <!-- 댓글 작성자에게만 삭제 버튼 표시 -->
             <% if (comment.userid === userid) { %>
