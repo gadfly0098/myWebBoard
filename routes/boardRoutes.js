@@ -127,8 +127,9 @@ router.route('/view/:idx')
     }
 
     try{
-        let sql = `select * from board where idx = ${idx}`;
-        let [rows] = await dbConn.query(sql);
+        //추가 기능======> 댓글 SQL 파라미터 바인딩
+        let sql = `select * from board where idx = ?`;
+        let [rows] = await dbConn.query(sql, [idx]);
         if( rows.length == 0 ) return res.status(400).send('글이 존재하지 않습니다.');
         // 작성자 본인이 아닌 경우 조회수 1 증가-------> 과제 요구사항
         if (rows[0].userid !== req.session.userid) {
@@ -138,20 +139,87 @@ router.route('/view/:idx')
             rows[0].hit = Number(rows[0].hit) + 1;
         }
         //--------> 과제 요구사항
+        
+        // 추가 기능 =======>해당 게시글의 댓글 조회
+        let commentSql = `
+            SELECT idx, userid, content, reg_date
+            FROM comments
+            WHERE board_idx = ?
+            ORDER BY idx ASC
+        `;
 
+        let [commentRows] = await dbConn.query(commentSql, [idx]);
         //줄바꿈 처리
         rows[0].content = nl2br(rows[0].content);
         // 글보기 화면에 목록 페이지 번호 전달
 
         //로그인 사용자 ID를 상세보기 화면에 전달----->과제 요구사항 수정
-        // 추가 기능 ====> 검색 조건을 상세보기 화면으로 전달
-        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, searchType: searchType, keyword: keyword});
+        // 추가 기능 ====> 검색 조건을 상세보기 화면으로 전달, 댓글목록
+        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, searchType: searchType, keyword: keyword, comments: commentRows});
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류:');
     }
 });
-
+// 추가 기능====> 댓글 등록
+router.route('/comment/:idx')
+.post(async (req, res) => {
+    let boardIdx = req.params.idx;
+    let userid = req.session.userid;
+    let content = (req.body.content || '').trim();
+    const dbConn = require('../db/dbConnect');
+    if (!content) {
+        return res.status(400).send('댓글 내용을 입력해주세요.');
+    }
+    try {
+        // 댓글을 작성할 게시글이 존재하는지 확인
+        let checkSql = `SELECT idx FROM board WHERE idx = ?`;
+        let [rows] = await dbConn.query(checkSql, [boardIdx]);
+        if (rows.length === 0) {
+            return res.status(404).send('게시글이 존재하지 않습니다.');
+        }
+        // 댓글 등록
+        let sql = `
+            INSERT INTO comments (board_idx, userid, content)
+            VALUES (?, ?, ?)
+        `;
+        await dbConn.query(sql, [boardIdx, userid, content]);
+        return res.redirect(`/board/view/${boardIdx}`);
+    } catch(err) {
+        console.error('댓글 등록 오류:', err);
+        return res.status(400).send('댓글 등록 중 오류가 발생했습니다.');
+    }
+});
+//추가 기능 ======> 댓글 삭제
+router.route('/comment/delete/:commentIdx')
+.post(async (req, res) => {
+    let commentIdx = req.params.commentIdx;
+    let userid = req.session.userid;
+    const dbConn = require('../db/dbConnect');
+    try {
+        // 삭제할 댓글의 작성자와 게시글 번호 확인
+        let checkSql = `
+            SELECT board_idx, userid
+            FROM comments
+            WHERE idx = ?
+        `;
+        let [rows] = await dbConn.query(checkSql, [commentIdx]);
+        if (rows.length === 0) {
+            return res.status(404).send('댓글이 존재하지 않습니다.');
+        }
+        // 댓글 작성자 본인 여부 확인
+        if (rows[0].userid !== userid) {
+            return res.status(403).send('댓글 작성자만 삭제할 수 있습니다.');
+        }
+        // 작성자 본인인 경우에만 삭제
+        let deleteSql = `DELETE FROM comments WHERE idx = ?`;
+        await dbConn.query(deleteSql, [commentIdx]);
+        return res.redirect(`/board/view/${rows[0].board_idx}`);
+    } catch(err) {
+        console.error('댓글 삭제 오류:', err);
+        return res.status(400).send('댓글 삭제 중 오류가 발생했습니다.');
+    }
+});
 //글 수정
 router.route('/edit/:idx')
 .get(async (req,res)=>{

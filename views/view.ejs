@@ -49,5 +49,52 @@
             </tr>
             <!-- 과제 요구사항 -->
         </table>
+<!-- 기능 추가 ====> 댓글 -->
+<hr>
+<h3>댓글 (<%= comments.length %>)</h3>
+<!-- 댓글 목록 -->
+<% if (comments.length === 0) { %>
+    <p>등록된 댓글이 없습니다.</p>
+<% } else { %>
+    <% for (let i = 0; i < comments.length; i++) { 
+        let comment = comments[i];
+    %>
+        <table>
+            <tr>
+                <td>
+                    <strong><%= comment.userid %></strong>
+                    <span><%= comment.reg_date %></span>
+                </td>
+            </tr>
+            <tr>
+                <td><%= comment.content %></td>
+            </tr>
+            <!-- 댓글 작성자에게만 삭제 버튼 표시 -->
+            <% if (comment.userid === userid) { %>
+            <tr>
+                <td>
+                    <form action="/board/comment/delete/<%= comment.idx %>" method="POST">
+                        <button type="submit">댓글 삭제</button>
+                    </form>
+                </td>
+            </tr>
+            <% } %>
+        </table>
+        <hr>
+    <% } %>
+<% } %>
+<!-- 댓글 작성 -->
+<h3>댓글 작성</h3>
+<form action="/board/comment/<%= row.idx %>" method="POST">
+    <textarea
+        name="content"
+        rows="4"
+        cols="60"
+        placeholder="댓글을 입력하세요."
+        required
+    ></textarea>
+    <br>
+    <button type="submit">댓글 등록</button>
+</form>       
 </body>
 </html>
