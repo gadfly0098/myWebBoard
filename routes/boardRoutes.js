@@ -213,6 +213,11 @@ router.route('/view/:idx')
     // 추가 기능 =====> 검색 조건 전달받기
     let searchType = req.query.searchType || 'title';
     let keyword = (req.query.keyword || '').trim();
+    // 추가 기능 ===========> 정렬 조건 전달받기
+    let sort = req.query.sort || 'latest';
+    if (!['latest', 'oldest', 'views', 'likes'].includes(sort)) {
+        sort = 'latest';
+    }
     //db 연결
     let dbConn = require('../db/dbConnect');
 
@@ -309,6 +314,7 @@ router.route('/view/:idx')
             userid: req.session.userid,
             searchType: searchType,
             keyword: keyword,
+            sort: sort,
             comments: commentRows,
             boardLikeCount: boardReactionRows[0].likeCount,
             boardDislikeCount: boardReactionRows[0].dislikeCount,
