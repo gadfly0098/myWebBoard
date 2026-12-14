@@ -72,6 +72,19 @@ router.route('/login')
     }
 });
 
+// 과제 추가 기능 -----로그아웃
+router.route('/logout')
+.get((req, res) => {
+    req.session.destroy((err) => {
+        if(err) {
+            console.error('로그아웃 오류:', err);
+            return res.status(500).send('로그아웃 처리 중 오류가 발생했습니다.');
+        }
+
+        return res.redirect('/users/login');
+    });
+});
+
 router.route('/info')
 .get((req, res) => {
     //세션에 인증 정보 얻기
