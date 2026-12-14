@@ -31,37 +31,80 @@ router.route('/write')
         return res.status(400).send('쿼리 실행 오류')
     }
 });
-//글 목록
-router.route('/list{/*page}') //선택적 파라메터로 page 받기
+// 글 목록 및 검색 ====> 추가 기능 코드 수정
+router.route('/list{/*page}')
 .get(async (req, res)=>{
-    let page = Number(req.params.page) || 0; //페이지 받기---> 과제 추가 기능 코드 수정 
-    //변수 설정
-    let totalCount = 0; //전체 글의 수
-    let pageCount = 5; //페이지 당 글의 수
-    let totalPage = 0; //전체 페이지 수
-    let offset = 0; //페이지의 시작 글 위치
-    //db 연결
+    //페이지 번호----->추가 기능
+    let page = Number(req.params.page) || 0;
+    //검색 조건 전달받기 -----> 추가 기능
+    let searchType = req.query.searchType || 'title';
+    let keyword = (req.query.keyword || '').trim();
+    //허용된 검색 유형인지 확인 ------> 추가 기능
+    if (!['title', 'userid', 'titleContent'].includes(searchType)) {
+        searchType = 'title';
+    }
+    let pageCount = 5;
+    let totalCount = 0;
+    let totalPage = 0;
+    let offset = 0;
     let dbConn = require('../db/dbConnect');
-    try{
-        //전체 글의 수 조회
-        let sql = 'select count(*) as cnt from board';
-        let [results] = await dbConn.query(sql);
-        totalCount = results[0].cnt;
-        totalPage = Math.ceil(totalCount/pageCount);
-        if( page < 0 ) page = 0;
-        if( page >= totalPage) page = totalPage-1;
+    //검색 조건에 따른 WHERE 절 생성 ---------> 추가 기능
+    let whereSql = '';
+    let searchParams = [];
+    if (keyword) {
+        if (searchType === 'title') {
+            whereSql = ' WHERE title LIKE ?';
+            searchParams.push(`%${keyword}%`);
+        }
+        else if (searchType === 'userid') {
+            whereSql = ' WHERE userid LIKE ?';
+            searchParams.push(`%${keyword}%`);
+        }
+        else if (searchType === 'titleContent') {
+            whereSql = ' WHERE (title LIKE ? OR content LIKE ?)';
+            searchParams.push(`%${keyword}%`, `%${keyword}%`);
+        }
+    }
+    try {
+        //검색 조건을 적용한 전체 게시글 수 조회----> 추가 기능
+        let countSql = `SELECT COUNT(*) AS cnt FROM board${whereSql}`;
+        let [results] = await dbConn.query(countSql, searchParams);
+        totalCount = Number(results[0].cnt);
+        totalPage = Math.ceil(totalCount / pageCount);
+        // 페이지 범위 확인
+        if (page < 0) page = 0;
+        if (totalPage === 0) {
+            page = 0;
+        }
+        else if (page >= totalPage) {
+            page = totalPage - 1;
+        }
         offset = page * pageCount;
-    }catch(err) {
+    } catch(err) {
         console.error('전체 글수 조회 오류:', err);
         return res.status(400).send('전체 글 수 조회 오류');
     }
-    //페이지 글 목록 조회
-    try{
-        let sql = `select idx, userid, title, reg_date, hit from board order by idx desc limit ${offset}, ${pageCount} `;
-        let[rows] = await dbConn.query(sql);
-        return res.render('list' , {rows: rows, page: page, totalPage: totalPage});
-    }
-    catch(err) {
+    try {
+        //검색 조건과 페이지를 적용한 게시글 조회-----> 추가 기능
+        let listSql = `
+            SELECT idx, userid, title, reg_date, hit
+            FROM board
+            ${whereSql}
+            ORDER BY idx DESC
+            LIMIT ?, ?
+        `;
+        let [rows] = await dbConn.query(
+            listSql,
+            [...searchParams, offset, pageCount]
+        );
+        return res.render('list', {
+            rows: rows,
+            page: page,
+            totalPage: totalPage,
+            searchType: searchType,
+            keyword: keyword
+        });
+    } catch(err) {
         console.error(`${page} 페이지 글 목록 조회 오류:`, err);
         return res.status(400).send('게시판 목록 조회 오류');
     }
@@ -72,6 +115,9 @@ router.route('/view/:idx')
     let idx = req.params.idx;
     // 글 보기 진입 전 목록 페이지 번호 기억-----과제 요구사항
     let page = Number(req.query.page) || 0;
+    // 추가 기능 =====> 검색 조건 전달받기
+    let searchType = req.query.searchType || 'title';
+    let keyword = (req.query.keyword || '').trim();
     //db 연결
     let dbConn = require('../db/dbConnect');
 
@@ -98,7 +144,8 @@ router.route('/view/:idx')
         // 글보기 화면에 목록 페이지 번호 전달
 
         //로그인 사용자 ID를 상세보기 화면에 전달----->과제 요구사항 수정
-        return res.render('view', {row: rows[0],page: page,userid: req.session.userid});
+        // 추가 기능 ====> 검색 조건을 상세보기 화면으로 전달
+        return res.render('view', {row: rows[0], page: page, userid: req.session.userid, searchType: searchType, keyword: keyword});
     } catch(err) {
         console.error(`${idx} 글번호 조회 오류:`, err);
         return res.status(400).send('글 조회 오류:');

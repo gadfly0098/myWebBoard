@@ -43,9 +43,9 @@
             </tr>
             <% } %>
             <!-- 과제 요구사항 수정 -->
-            <!-- 기존 목록 페이지로 복귀 -->
+            <!-- 추가 기능 ===> 기존 검색 조건을 유지하며 목록 페이지로 복귀 -->
             <tr>
-                <td colspan="2"><a href="/board/list/<%= page %>">[목록]</a></td>
+                <td colspan="2"><a href="/board/list/<%= page %>?searchType=<%= encodeURIComponent(searchType) %>&keyword=<%= encodeURIComponent(keyword) %>">[목록]</a></td>
             </tr>
             <!-- 과제 요구사항 -->
         </table>
