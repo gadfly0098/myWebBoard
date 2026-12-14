@@ -31,13 +31,16 @@ app.use( session({
     secret: crypto.randomBytes(32).toString('hex'),
     resave: false,
     saveUninitialized: true,
-    cookie : {
-        maxAge: 1000*60*60*24
-    }
+    cookie : {maxAge: 1000*60*60*24}
 }));
-
+// [임시 진단] 요청 도착 여부 확인
+app.use((req, res, next) => {
+    console.log('요청 도착:', req.method, req.url);
+    next();
+});
 // myWeBoard 삭제 후 로그인 메인 페이지----과제 요구사항
 app.get('/', (req, res) => {
+    
     if(req.session.userid) {
         return res.redirect('/board/list');
     }

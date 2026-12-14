@@ -1,34 +1,99 @@
-// express module 불러오기
+// express module 불러오기 + 이미지 업로드 기능 추가
 const express = require('express');
-const req = require('express/lib/request');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
+const crypto = require('crypto');
 // 라우터 생성
 const router = express.Router();
+// 추가 기능======>  이미지 업로드 설정
+const uploadDir = path.join(__dirname, '../public/uploads');
+// 이미지 저장 폴더가 없으면 자동 생성
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+// 이미지 파일 저장 방식
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase();
+        const filename = Date.now() + '-' + crypto.randomBytes(8).toString('hex') + ext;
+        cb(null, filename);
+    }
+});
+// 이미지 업로드 제한
+const upload = multer({
+    storage: storage,
+    limits: {
+        fileSize: 5 * 1024 * 1024,
+        files: 1
+    },
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/gif',
+            'image/webp'
+        ];
+
+        if (allowedTypes.includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new Error('JPG, PNG, GIF, WEBP 형식의 이미지만 업로드할 수 있습니다.'));
+        }
+    }
+});
 // 라우팅 설정
 router.route('/write')
 .get((req, res) => {
     res.render('write');
 })
-.post(async(req, res) => {
-// post data 열기
-
-    // 로그인 세션에서 작성자 id 자동 지정 
+.post((req, res, next) => {
+    // 추가 기능====> 이미지 업로드 처리
+    upload.single('image')(req, res, (err) => {
+        if (err) {
+            if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).send('이미지는 5MB 이하만 업로드할 수 있습니다.');
+            }
+            return res.status(400).send(err.message);
+        }
+        next();
+    });
+}, async(req, res) => {
+    // post data 열기
     const userid = req.session.userid;
-    const {title, content} = req.body;
-    //-----------> 과제 추가
-    if( !userid || !title || !content ) {
+    const { title, content } = req.body;
+    // 추가 기능====> 업로드 이미지 경로 저장
+    const imagePath = req.file ? '/uploads/' + req.file.filename : null;
+    if (!userid || !title || !content) {
+        if (req.file) fs.unlink(req.file.path, () => {});
         return res.status(400).send('필수값이 입력되지 않았습니다.');
     }
     // mysql 모듈 불러오기
     const dbConn = require('../db/dbConnect');
     // 글 등록
-    try{
-        let sql =`insert into board values(NULL,'${userid}','${title}','${content}',0,now(),'')`;
-        let [results] = await dbConn.query(sql);
+    try {
+        //추가 기능=====> 이미지 컬럼 포함 및 SQL 파라미터 바인딩
+        let sql = `
+            INSERT INTO board
+            (userid, title, content, hit, reg_date, reg_ip, image)
+            VALUES (?, ?, ?, 0, NOW(), '', ?)
+        `;
+        let [results] = await dbConn.query(sql, [
+            userid,
+            title,
+            content,
+            imagePath
+        ]);
         console.log('글 등록 성공:', results);
-        return res.render('write_res', {error:false});
-    }catch(err){
-        console.error('쿼리 실행 오류:',err);
-        return res.status(400).send('쿼리 실행 오류')
+        return res.render('write_res', { error: false });
+    } catch (err) {
+        console.error('쿼리 실행 오류:', err);
+        //추가 기능====> DB 저장 실패 시 업로드 파일 삭제
+        if (req.file) fs.unlink(req.file.path, () => {});
+        return res.status(400).send('쿼리 실행 오류');
     }
 });
 // 글 목록 및 검색 ====> 추가 기능 코드 수정

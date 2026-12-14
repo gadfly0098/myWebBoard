@@ -7,7 +7,7 @@
 </head>
 <body>
     <h1>글쓰기</h1>
-    <form name="write" action="" method="post">
+    <form name="write" action="" method="post" enctype="multipart/form-data">
         <table>
             <!-- 작성자 아이디 입력 필요x= 삭제 -->
             <tr>
@@ -17,6 +17,18 @@
             <tr>
                 <td>내용</td>
                 <td><textarea name="content" cols="30" rows="10" required></textarea></td>
+            </tr>
+            <!--기능 추가====> 이미지 첨부 -->
+            <tr>
+                <td>이미지 첨부</td>
+                <td>
+                    <input
+                        type="file"
+                        name="image"
+                        accept="image/jpeg,image/png,image/gif,image/webp"
+                    >
+                    <p>JPG, PNG, GIF, WEBP / 최대 5MB / 1개</p>
+                </td>
             </tr>
             <tr>
                 <td colspan="2"><input type="reset" value="초기화"> <input type="submit" value="등록"></td>
