@@ -5,8 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글보기</title>
 </head>
+<!-- 기능 추가 ==> 이미지 첨부시 텍스트 밀림 현상 디자인 수정-->
 <style>
-    table {width: 500px; }
+    table {
+        width: 500px;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+    table td {
+        vertical-align: top;
+        padding: 5px;
+        overflow-wrap: break-word;
+    }
+
+    table td:first-child {
+        width: 100px;
+    }
+
+    table img {
+        max-width: 100%;
+        max-height: 500px;
+        height: auto;
+        object-fit: contain;
+    }
 </style>
 <body>
     <h1>글보기</h1>
@@ -33,6 +55,19 @@
                 <!-- %- include('file') % -->
                 <td><%- row.content %></td>
             </tr>
+            <!-- 추가 기능 ===>  첨부 이미지 표시 -->
+            <% if (row.image) { %>
+            <tr>
+                <td>첨부 이미지</td>
+                <td>
+                    <img
+                        src="<%= row.image %>"
+                        alt="첨부 이미지"
+                        style="max-width: 500px; max-height: 500px; height: auto;"
+                    >
+                </td>
+            </tr>
+            <% } %>
         </table>
          <!--추가 기능=====> 게시글 좋아요·싫어요 -->
         <div>
