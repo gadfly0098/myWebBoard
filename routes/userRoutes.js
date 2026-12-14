@@ -71,7 +71,6 @@ router.route('/login')
         return res.status(400).send('쿼리 실행 오류');
     }
 });
-
 // 과제 추가 기능 -----로그아웃
 router.route('/logout')
 .get((req, res) => {
@@ -84,7 +83,6 @@ router.route('/logout')
         return res.redirect('/users/login');
     });
 });
-
 router.route('/info')
 .get((req, res) => {
     //세션에 인증 정보 얻기
@@ -94,6 +92,44 @@ router.route('/info')
         return res.status(401).send('로그인이 필요합니다.')
     }
     return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
+});
+// 기능 추가=====> 마이페이지
+router.route('/mypage')
+.get(async (req, res) => {
+    // 로그인 사용자 확인
+    let userid = req.session.userid;
+    if (!userid) {
+        return res.redirect('/users/login');
+    }
+    const dbConn = require('../db/dbConnect');
+    try {
+        // 기능 추가====> 로그인한 사용자 정보 조회
+        let userSql = `
+            SELECT userid, name, email, reg_date
+            FROM user
+            WHERE userid = ?
+        `;
+        let [userRows] = await dbConn.query(userSql, [userid]);
+        if (userRows.length === 0) {
+            return res.status(404).send('사용자 정보를 찾을 수 없습니다.');
+        }
+        // 기능 추가 =====> 로그인 사용자가 작성한 게시글 조회
+        let postSql = `
+            SELECT idx, title, reg_date, hit
+            FROM board
+            WHERE userid = ?
+            ORDER BY idx DESC
+        `;
+        let [postRows] = await dbConn.query(postSql, [userid]);
+        // 마이페이지 화면 출력
+        return res.render('mypage', {
+            user: userRows[0],
+            posts: postRows
+        });
+    } catch (err) {
+        console.error('마이페이지 조회 오류:', err);
+        return res.status(500).send('마이페이지 조회 중 오류가 발생했습니다.');
+    }
 });
 
 module.exports = router;
