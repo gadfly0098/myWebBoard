@@ -4,25 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <!-- 과제 ====> 외부 CSS 파일 연결 -->
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<style>
-    table { width : 600px; }
-</style>
 <body>
+    <main class="board-container">
     <!-- 추가 기능===로그아웃+ 버튼 위치 정렬 -->
-<div style="display: flex; justify-content: space-between; align-items: center; width: 600px;">
-    <h1> 게시판 </h1>
-    <div>
-        <!-- 기능 추가=====> 마이페이지 이동 -->
-        <a href="/users/mypage">마이페이지</a>
-        &nbsp;
-        <a href="/users/logout">로그아웃</a>
-    </div>
-</div>
+        <header class="board-header">
+            <h1>게시판</h1>
+
+            <div class="header-links">
+                <!-- 기능 추가 == 마이페이지 -->
+                <a href="/users/mypage">마이페이지</a>
+                <a href="/users/logout">로그아웃</a>
+            </div>
+        </header>
 <!-- 글쓰기 이동 링크 = 과제 요구사항 -->
-<p><a href="/board/write">글쓰기</a></p> 
+<p class="write-area"><a href="/board/write">글쓰기</a></p> 
 <!-- 기능 추가 =======> 게시글 검색 -->
-<form action="/board/list" method="GET">
+<form class="search-form" action="/board/list" method="GET">
     <input type="hidden" name="sort" value="<%= sort %>">
     <select name="searchType">
         <option value="title" <%= searchType === 'title' ? 'selected' : '' %>>제목</option>
@@ -39,7 +39,7 @@
     <a href="/board/list?sort=<%= sort %>">초기화</a>
 </form>
 <!-- 기능 추가======> 게시글 정렬 메뉴 -->
-<form action="/board/list" method="GET">
+<form class="sort-form" action="/board/list" method="GET">
     <input type="hidden" name="searchType" value="<%= searchType %>">
     <input type="hidden" name="keyword" value="<%= keyword %>">
 
@@ -51,7 +51,7 @@
         <option value="likes" <%= sort === 'likes' ? 'selected' : '' %>>좋아요순</option>
     </select>
 </form>
-    <table>
+    <table class="board-table">
         <tr>
             <th>글번호</th>
             <th>작성자</th>
@@ -82,7 +82,7 @@
         let next = page+1;
     %>
         <!-- 페이지 번호 표시 =과제 추가기능 수정 코드 -->
-    <table>
+    <table class="pagination">
         <tr>
             <td width="20%">
                 <% if(prev >= 0) { %>
@@ -107,5 +107,6 @@
             </td>
         </tr>
     </table>
+</main>   
 </body>
 </html>

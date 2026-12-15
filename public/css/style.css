@@ -1,0 +1,271 @@
+/* =================================
+   공통 디자인
+   ================================= */
+:root {
+    /* 기본 색상 */
+    --color-primary: #244B3C;
+    --color-primary-dark: #18382D;
+    --color-accent: #C8754D;
+    /* 배경 및 표면 */
+    --color-background: #F8F5E9;
+    --color-surface: #FFFFFF;
+    --color-border: #E5DFD0;
+    /* 글자 */
+    --color-text: #29352F;
+    --color-text-light: #7B817A;
+    /* 모서리 */
+    --radius-small: 8px;
+    --radius-medium: 14px;
+    --radius-large: 20px;
+    /* 그림자 */
+    --shadow-card: 0 4px 16px rgba(36, 75, 60, 0.07);
+}
+/* =================================
+   기본 페이지 설정
+   ================================= */
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    padding: 40px 20px;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+}
+/* =================================
+   게시판 전체 레이아웃
+   ================================= */
+.board-container {
+    max-width: 1050px;
+    margin: 30px auto;
+    padding: 35px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+}
+/* 게시판 제목 영역 */
+.board-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+.board-header h1 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 28px;
+}
+.header-links {
+    display: flex;
+    gap: 18px;
+}
+/* 링크 공통 */
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--color-accent);
+}
+/* =================================
+   게시판 기능 영역 디자인
+   ================================= */
+
+/* 글쓰기 영역 */
+.write-area {
+    margin: 0 0 20px;
+}
+.write-area a {
+    display: inline-block;
+    padding: 10px 18px;
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-small);
+    font-weight: bold;
+    transition: 0.2s;
+}
+.write-area a:hover {
+    background-color: var(--color-primary-dark);
+}
+/* 검색 영역 */
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+/* 정렬 영역 */
+.sort-form {
+    margin-bottom: 15px;
+}
+/* 입력창과 선택 메뉴 */
+.search-form input,
+.search-form select,
+.sort-form select {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: white;
+    color: var(--color-text);
+}
+/* 검색 버튼 */
+.search-form button {
+    padding: 9px 18px;
+    border: none;
+    border-radius: var(--radius-small);
+    background-color: var(--color-accent);
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.search-form button:hover {
+    opacity: 0.85;
+}
+/* 게시글 목록 */
+.board-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    text-align: left;
+}
+.board-table th {
+    padding: 14px 12px;
+    background-color: #F3F0E6;
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-border);
+}
+.board-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+.board-table tr:hover {
+    background-color: #FAF8F1;
+}
+/* 페이지 번호 */
+.pagination {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+.pagination td {
+    padding: 10px 5px;
+}
+.pagination strong {
+    color: var(--color-accent);
+}
+/* =================================
+    로그인 페이지 디자인
+   ================================= */
+/* 로그인 영역 중앙 배치 */
+.login-container {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+/* 로그인 카드 */
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 40px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+}
+/* 로그인 제목 */
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.login-header h1 {
+    margin: 0 0 8px;
+    color: var(--color-primary);
+    font-size: 28px;
+}
+.login-header p {
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 14px;
+}
+/* 입력 영역 */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.form-group label {
+    color: var(--color-primary);
+    font-weight: bold;
+    font-size: 14px;
+}
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: white;
+    color: var(--color-text);
+    font-size: 15px;
+    outline: none;
+}
+.form-group input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(36, 75, 60, 0.1);
+}
+/* 로그인 버튼 영역 */
+.login-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+.login-actions input {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-small);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+/* 초기화 버튼 */
+.login-actions input[type="reset"] {
+    background-color: #F0EEE6;
+    color: var(--color-text);
+}
+/* 로그인 버튼 */
+.login-actions input[type="submit"] {
+    background-color: var(--color-primary);
+    color: white;
+}
+.login-actions input[type="submit"]:hover {
+    background-color: var(--color-primary-dark);
+}
+/* 회원가입 링크 */
+.register-link {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: 14px;
+}
+.register-link p {
+    margin: 0;
+    color: var(--color-text-light);
+}
+.register-link a {
+    margin-left: 5px;
+    color: var(--color-accent);
+    font-weight: bold;
+}
