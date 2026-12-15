@@ -4,162 +4,141 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글보기</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <!-- 기능 추가 ==> 이미지 첨부시 텍스트 밀림 현상 디자인 수정-->
-<style>
-    table {
-        width: 500px;
-        table-layout: fixed;
-        border-collapse: collapse;
-    }
-    table td {
-        vertical-align: top;
-        padding: 5px;
-        overflow-wrap: break-word;
-    }
-    table td:first-child {
-        width: 100px;
-    }
-    table img {
-        max-width: 100%;
-        max-height: 500px;
-        height: auto;
-        object-fit: contain;
-    }
-</style>
 <body>
-    <h1>글보기</h1>
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><%= row.userid %></td>
-            </tr>
-            <tr>
-                <td>제목</td>
-                <td><%= row.title %></td>
-            </tr>
-            <tr>
-                <td>작성일</td>
-                <td><%= row.reg_date %></td>
-            </tr>
-           <tr>
-                <td>조회</td>
-                <td><%= row.hit %></td>
-            </tr>
-            <tr>
-                <td>내용</td>
-                <!-- %= 을 %-로 수정하면 html 출력 -->
-                <!-- %- include('file') % -->
-                <td><%- row.content %></td>
-            </tr>
-            <!-- 추가 기능 ===>  첨부 이미지 표시 -->
+    <main class="view-container">
+<!-- CSS 디자인 적용 코드 수정 -->
+        <!-- 게시글 영역 -->
+        <section class="view-card">
+            <header class="view-header">
+                <h1>게시글 상세보기</h1>
+                <p>게시글의 상세 내용을 확인할 수 있습니다.</p>
+            </header>
+            <div class="post-info">
+                <div class="post-info-row">
+                    <span>작성자</span>
+                    <strong><%= row.userid %></strong>
+                </div>
+                <div class="post-info-row">
+                    <span>작성일</span>
+                    <span><%= row.reg_date %></span>
+                </div>
+                <div class="post-info-row">
+                    <span>조회수</span>
+                    <span><%= row.hit %></span>
+                </div>
+            </div>
+            <div class="post-title">
+                <span>제목</span>
+                <h2><%= row.title %></h2>
+            </div>
+
+            <article class="post-content">
+                <%- row.content %>
+            </article>
+            <!-- 첨부 이미지 -->
             <% if (row.image) { %>
-            <tr>
-                <td>첨부 이미지</td>
-                <td>
+                <div class="post-image-area">
+                    <h3>첨부 이미지</h3>
                     <img
                         src="<%= row.image %>"
                         alt="첨부 이미지"
-                        style="max-width: 500px; max-height: 500px; height: auto;"
                     >
-                </td>
-            </tr>
+                </div>
             <% } %>
-        </table>
-         <!--추가 기능=====> 게시글 좋아요·싫어요 -->
-        <div>
-            <form action="/board/reaction/board/<%= row.idx %>/like" method="POST" style="display:inline;">
-                <button type="submit">
-                    <%= boardMyReaction === 'like' ? '👍 좋아요 취소' : '👍 좋아요' %>
-                    (<%= boardLikeCount %>)
-                </button>
-            </form>
-            <form action="/board/reaction/board/<%= row.idx %>/dislike" method="POST" style="display:inline;">
-                <button type="submit">
-                    <%= boardMyReaction === 'dislike' ? '👎 싫어요 취소' : '👎 싫어요' %>
-                    (<%= boardDislikeCount %>)
-                </button>
-            </form>
-        </div>
-        <table>
-            <!--게시글 작성자에게만 수정·삭제 링크 표시 -->
-            <% if (row.userid === userid) { %>
-            <tr>
-                <td width="50%"><a href="/board/edit/<%= row.idx %>">[수정]</a></td>
-                <td><a href="/board/del/<%= row.idx %>">[삭제]</a></td>
-            </tr>
+            <!--기능 추가 == 좋아요, 싫어요 -->
+            <!-- 게시글 좋아요 / 싫어요 -->
+            <div class="reaction-area">
+                <form action="/board/reaction/board/<%= row.idx %>/like" method="POST">
+                    <button type="submit" class="reaction-button">
+                        <%= boardMyReaction === 'like' ? '👍 좋아요 취소' : '👍 좋아요' %>
+                        (<%= boardLikeCount %>)
+                    </button>
+                </form>
+                <form action="/board/reaction/board/<%= row.idx %>/dislike" method="POST">
+                    <button type="submit" class="reaction-button">
+                        <%= boardMyReaction === 'dislike' ? '👎 싫어요 취소' : '👎 싫어요' %>
+                        (<%= boardDislikeCount %>)
+                    </button>
+                </form>
+            </div>
+            <!-- 게시글 수정 / 삭제 / 목록 -->
+            <div class="post-actions">
+                <% if (row.userid === userid) { %>
+                    <a href="/board/edit/<%= row.idx %>" class="action-link">수정</a>
+                    <a href="/board/del/<%= row.idx %>" class="action-link delete-link">삭제</a>
+                <% } %>
+                <a href="/board/list/<%= page %>?searchType=<%= encodeURIComponent(searchType) %>&keyword=<%= encodeURIComponent(keyword) %>&sort=<%= sort %>" class="action-link list-link">
+                    목록으로
+                </a>
+            </div>
+        </section>
+        <!-- 기능 추가 ==== 댓글 -->
+        <!-- 댓글 영역 -->
+        <section class="comment-section">
+            <header class="comment-header">
+                <h2>댓글</h2>
+                <span><%= comments.length %>개</span>
+            </header>
+            <!-- 댓글 목록 -->
+            <% if (comments.length === 0) { %>
+                <div class="empty-comment">
+                    <p>등록된 댓글이 없습니다.</p>
+                </div>
+            <% } else { %>
+                <% for (let i = 0; i < comments.length; i++) {
+                    let comment = comments[i];
+                %>
+                    <article class="comment-card">
+                        <div class="comment-info">
+                            <strong><%= comment.userid %></strong>
+                            <span><%= comment.reg_date %></span>
+                        </div>
+                        <div class="comment-content">
+                            <%= comment.content %>
+                        </div>
+                        <!-- 기능 추가 ===== 댓글 좋아요 / 싫어요 -->
+                        <div class="reaction-area comment-reaction">
+                            <form action="/board/reaction/comment/<%= comment.idx %>/like" method="POST">
+                                <button type="submit" class="reaction-button">
+                                    <%= comment.myReaction === 'like' ? '👍 좋아요 취소' : '👍 좋아요' %>
+                                    (<%= comment.likeCount %>)
+                                </button>
+                            </form>
+                            <form action="/board/reaction/comment/<%= comment.idx %>/dislike" method="POST">
+                                <button type="submit" class="reaction-button">
+                                    <%= comment.myReaction === 'dislike' ? '👎 싫어요 취소' : '👎 싫어요' %>
+                                    (<%= comment.dislikeCount %>)
+                                </button>
+                            </form>
+                        </div>
+                        <!-- 기능 추가 ==== 댓글 작성자에게만 삭제 버튼 표시 -->
+                        <% if (comment.userid === userid) { %>
+                            <div class="comment-delete">
+                                <form action="/board/comment/delete/<%= comment.idx %>" method="POST">
+                                    <button type="submit">댓글 삭제</button>
+                                </form>
+                            </div>
+                        <% } %>
+                    </article>
+                <% } %>
             <% } %>
-            <!-- 과제 요구사항 수정 -->
-            <!-- 추가 기능 ===> 기존 검색 조건을 유지하며 목록 페이지로 복귀 -->
-            <tr>
-                <td colspan="2"><a href="/board/list/<%= page %>?searchType=<%= encodeURIComponent(searchType) %>&keyword=<%= encodeURIComponent(keyword) %>&sort=<%= sort %>">[목록]</a></td>
-            </tr>
-            <!-- 과제 요구사항 -->
-        </table>
-<!-- 기능 추가 ====> 댓글 -->
-<hr>
-<h3>댓글 (<%= comments.length %>)</h3>
-<!-- 댓글 목록 -->
-<% if (comments.length === 0) { %>
-    <p>등록된 댓글이 없습니다.</p>
-<% } else { %>
-    <% for (let i = 0; i < comments.length; i++) { 
-        let comment = comments[i];
-    %>
-        <table>
-            <tr>
-                <td>
-                    <strong><%= comment.userid %></strong>
-                    <span><%= comment.reg_date %></span>
-                </td>
-            </tr>
-            <tr>
-                <td><%= comment.content %></td>
-            </tr>
-            <!-- 추가 기능 =====> 댓글 좋아요·싫어요 -->
-            <tr>
-                <td>
-                    <form action="/board/reaction/comment/<%= comment.idx %>/like" method="POST" style="display:inline;">
-                        <button type="submit">
-                            <%= comment.myReaction === 'like' ? '👍 좋아요 취소' : '👍 좋아요' %>
-                            (<%= comment.likeCount %>)
-                        </button>
-                    </form>
-
-                    <form action="/board/reaction/comment/<%= comment.idx %>/dislike" method="POST" style="display:inline;">
-                        <button type="submit">
-                            <%= comment.myReaction === 'dislike' ? '👎 싫어요 취소' : '👎 싫어요' %>
-                            (<%= comment.dislikeCount %>)
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            <!-- 댓글 작성자에게만 삭제 버튼 표시 -->
-            <% if (comment.userid === userid) { %>
-            <tr>
-                <td>
-                    <form action="/board/comment/delete/<%= comment.idx %>" method="POST">
-                        <button type="submit">댓글 삭제</button>
-                    </form>
-                </td>
-            </tr>
-            <% } %>
-        </table>
-        <hr>
-    <% } %>
-<% } %>
-<!-- 댓글 작성 -->
-<h3>댓글 작성</h3>
-<form action="/board/comment/<%= row.idx %>" method="POST">
-    <textarea
-        name="content"
-        rows="4"
-        cols="60"
-        placeholder="댓글을 입력하세요."
-        required
-    ></textarea>
-    <br>
-    <button type="submit">댓글 등록</button>
-</form>       
+            <!-- 댓글 작성 -->
+            <div class="comment-write">
+                <h3>댓글 작성</h3>
+                <form action="/board/comment/<%= row.idx %>" method="POST">
+                    <textarea
+                        name="content"
+                        rows="4"
+                        placeholder="댓글을 입력하세요."
+                        required
+                    ></textarea>
+                    <button type="submit">댓글 등록</button>
+                </form>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

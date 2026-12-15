@@ -269,3 +269,401 @@ a:hover {
     color: var(--color-accent);
     font-weight: bold;
 }
+/* 회원가입 결과 페이지 */
+.result-message {
+    padding: 22px;
+    margin-bottom: 25px;
+    border-radius: var(--radius-medium);
+    text-align: center;
+}
+.result-message h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+}
+.result-message p {
+    margin: 0;
+    font-size: 15px;
+}
+.success-message {
+    background-color: #EDF4EE;
+    color: var(--color-primary);
+    border: 1px solid #D5E5D8;
+}
+.error-message {
+    background-color: #FAEFEB;
+    color: #A94F3B;
+    border: 1px solid #EBD5CC;
+}
+.result-actions button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius-small);
+    background-color: var(--color-primary);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.result-actions button:hover {
+    background-color: var(--color-primary-dark);
+}
+/* 게시글 작성 페이지 */
+.write-container {
+    max-width: 850px;
+    margin: 30px auto;
+}
+.write-card {
+    padding: 40px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+}
+.write-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+.write-header h1 {
+    margin: 0 0 8px;
+    color: var(--color-primary);
+    font-size: 28px;
+}
+.write-header p {
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 14px;
+}
+.write-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.write-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+.write-form-group label {
+    color: var(--color-primary);
+    font-weight: bold;
+    font-size: 14px;
+}
+.write-form-group input[type="text"],
+.write-form-group textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: white;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+.write-form-group textarea {
+    resize: vertical;
+    line-height: 1.7;
+}
+.write-form-group input[type="text"]:focus,
+.write-form-group textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(36, 75, 60, 0.1);
+}
+.write-form-group input[type="file"] {
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: #FAF8F1;
+    color: var(--color-text);
+}
+.file-guide {
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 13px;
+}
+.write-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+.write-actions input {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius-small);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.write-actions input[type="reset"] {
+    background-color: #F0EEE6;
+    color: var(--color-text);
+}
+.write-actions input[type="submit"] {
+    background-color: var(--color-primary);
+    color: white;
+}
+.write-actions input[type="submit"]:hover {
+    background-color: var(--color-primary-dark);
+}
+
+/* 게시글 상세보기 페이지 */
+.view-container {
+    max-width: 900px;
+    margin: 30px auto;
+}
+.view-card,
+.comment-section {
+    padding: 35px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-card);
+}
+.view-card {
+    margin-bottom: 25px;
+}
+.view-header {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+.view-header h1 {
+    margin: 0 0 8px;
+    color: var(--color-primary);
+    font-size: 28px;
+}
+.view-header p {
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 14px;
+}
+.post-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+    padding: 15px;
+    background-color: #F8F6EF;
+    border-radius: var(--radius-small);
+}
+.post-info-row {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+}
+.post-info-row span:first-child {
+    color: var(--color-text-light);
+}
+.post-title {
+    margin: 25px 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+.post-title span {
+    color: var(--color-text-light);
+    font-size: 13px;
+}
+.post-title h2 {
+    margin: 8px 0 0;
+    color: var(--color-primary);
+    font-size: 23px;
+    overflow-wrap: break-word;
+}
+.post-content {
+    min-height: 150px;
+    padding: 10px 5px 25px;
+    color: var(--color-text);
+    line-height: 1.9;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+.post-image-area {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+.post-image-area h3 {
+    margin: 0 0 15px;
+    color: var(--color-primary);
+    font-size: 16px;
+}
+.post-image-area img {
+    display: block;
+    max-width: 100%;
+    max-height: 500px;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-small);
+}
+.reaction-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+.reaction-button {
+    padding: 9px 15px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: #F8F6EF;
+    color: var(--color-text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.reaction-button:hover {
+    border-color: var(--color-primary);
+    background-color: #EDF2EC;
+}
+.post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+.action-link {
+    display: inline-block;
+    padding: 9px 17px;
+    border-radius: var(--radius-small);
+    background-color: #F0EEE6;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: bold;
+}
+.action-link:hover {
+    background-color: #E8E4D8;
+    color: var(--color-primary);
+}
+.delete-link {
+    color: #A94F3B;
+}
+.list-link {
+    margin-left: auto;
+    background-color: var(--color-primary);
+    color: white;
+}
+.list-link:hover {
+    background-color: var(--color-primary-dark);
+    color: white;
+}
+/* 댓글 영역 */
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--color-border);
+}
+.comment-header h2 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 21px;
+}
+.comment-header span {
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: bold;
+}
+.empty-comment {
+    padding: 25px;
+    text-align: center;
+    color: var(--color-text-light);
+    background-color: #F8F6EF;
+    border-radius: var(--radius-small);
+}
+.comment-card {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+.comment-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.comment-info strong {
+    color: var(--color-primary);
+    font-size: 14px;
+}
+.comment-info span {
+    color: var(--color-text-light);
+    font-size: 12px;
+}
+.comment-content {
+    margin-top: 12px;
+    color: var(--color-text);
+    line-height: 1.7;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+.comment-reaction {
+    margin-top: 12px;
+}
+.comment-delete {
+    margin-top: 10px;
+    text-align: right;
+}
+.comment-delete button {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: white;
+    color: #A94F3B;
+    font-size: 12px;
+    cursor: pointer;
+}
+.comment-delete button:hover {
+    background-color: #FAEFEB;
+}
+.comment-write {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid var(--color-border);
+}
+.comment-write h3 {
+    margin: 0 0 15px;
+    color: var(--color-primary);
+    font-size: 18px;
+}
+.comment-write form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+.comment-write textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: white;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+.comment-write textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(36, 75, 60, 0.1);
+}
+.comment-write button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: var(--radius-small);
+    background-color: var(--color-primary);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.comment-write button:hover {
+    background-color: var(--color-primary-dark);
+}
