@@ -4,28 +4,59 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글수정</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+<!-- CSS 디자인 추가 코드 수정 -->
 <body>
-    <h1>글수정</h1>
-    <form name="edit" action="" method="post">
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><input type="text" name="userid" value="<%= row.userid %>" readonly required></td>
-            </tr>
-            <tr>
-                <td>제목</td>
-                <td><input type="text" name="title" placeholder="제목" value="<%= row.title %>" required></td>
-            </tr>
-            <tr>
-                <td>내용</td>
-                <td><textarea name="content" cols="30" rows="10" required><%= row.content %></textarea></td>
-            </tr>
-            <tr>
-                <td colspan="2"><input type="reset" value="취소" onclick="history.go(-1)"> <input type="submit" value="수정"></td>
-            </tr>
-        </table>
-    </form>
-
+    <main class="write-container">
+        <section class="write-card">
+            <header class="write-header">
+                <h1>게시글 수정</h1>
+                <p>작성한 게시글의 내용을 수정할 수 있습니다.</p>
+            </header>
+            <form class="write-form" name="edit" action="" method="post">
+                <div class="write-form-group">
+                    <label for="userid">작성자</label>
+                    <input
+                        type="text"
+                        id="userid"
+                        name="userid"
+                        value="<%= row.userid %>"
+                        readonly
+                        required
+                    >
+                </div>
+                <div class="write-form-group">
+                    <label for="title">제목</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="제목 입력"
+                        value="<%= row.title %>"
+                        required
+                    >
+                </div>
+                <div class="write-form-group">
+                    <label for="content">내용</label>
+                    <textarea
+                        id="content"
+                        name="content"
+                        rows="12"
+                        placeholder="게시글 내용을 입력해 주세요."
+                        required
+                    ><%= row.content %></textarea>
+                </div>
+                <div class="write-actions">
+                    <input
+                        type="reset"
+                        value="취소"
+                        onclick="history.go(-1)"
+                    >
+                    <input type="submit" value="수정 완료">
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>

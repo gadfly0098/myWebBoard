@@ -667,3 +667,82 @@ a:hover {
 .comment-write button:hover {
     background-color: var(--color-primary-dark);
 }
+/* =========================
+   마이페이지
+   ========================= */
+.mypage-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+.mypage-section {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-large);
+    padding: 28px;
+    margin-top: 24px;
+    box-shadow: var(--shadow-card);
+}
+.mypage-section h2 {
+    color: var(--color-primary);
+    font-size: 20px;
+    margin: 0 0 20px;
+}
+.mypage-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.mypage-table th,
+.mypage-table td {
+    border-bottom: 1px solid var(--color-border);
+    padding: 14px 16px;
+    text-align: center;
+}
+.mypage-table th {
+    background-color: #F5F3EA;
+    color: var(--color-primary);
+    font-weight: 600;
+}
+.mypage-table td {
+    color: var(--color-text);
+}
+.mypage-table tr:last-child th,
+.mypage-table tr:last-child td {
+    border-bottom: none;
+}
+.mypage-table a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+.mypage-table a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+.mypage-post-title {
+    text-align: left !important;
+}
+/* 마이페이지 반응형 */
+.mypage-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+@media (max-width: 600px) {
+    .mypage-section {
+        padding: 18px 12px;
+    }
+    .mypage-section h2 {
+        font-size: 18px;
+    }
+    .mypage-table {
+        font-size: 12px;
+    }
+    .mypage-table th,
+    .mypage-table td {
+        padding: 10px 8px;
+    }
+    .mypage-table {
+        min-width: 480px;
+    }
+}

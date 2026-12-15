@@ -1,16 +1,31 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글삭제</title>
+    <title>게시글 삭제</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+<!-- 동일 CSS 디자인 적용 코드 수정 -->
 <body>
-    <h1>글삭제</h1>
-    <form name="del" action="" method="post">
-        <p>정말 삭제하시겠습니까?</p>
-        <input type="reset" onclick="history.go(-1)" value="취소">
-        <input type="submit" value="삭제">
-    </form>
+    <main class="write-container">
+        <section class="write-card">
+            <header class="write-header">
+                <h1>게시글 삭제</h1>
+                <p>삭제한 게시글은 복구할 수 없습니다.</p>
+            </header>
+
+            <form class="write-form" name="del" action="" method="post">
+                <div class="result-message error-message">
+                    <p>정말 삭제하시겠습니까?</p>
+                </div>
+                <div class="write-actions">
+                    <input type="reset" onclick="history.go(-1)" value="취소">
+                    <input type="submit" value="삭제">
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
