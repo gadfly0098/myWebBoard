@@ -742,7 +742,204 @@ a:hover {
     .mypage-table td {
         padding: 10px 8px;
     }
+    .post-list-table {
+        min-width: 480px;
+    }
+}
+/* =================================
+   전체 페이지 반응형 디자인
+================================= */
+
+/* 태블릿 및 작은 노트북 */
+@media (max-width: 768px) {
+
+    body {
+        padding: 24px 14px;
+    }
+    /* 게시판 */
+    .board-container {
+        margin: 12px auto;
+        padding: 24px 18px;
+    }
+    .board-header {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .board-header h1 {
+        font-size: 24px;
+    }
+    .header-links {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .search-form {
+        flex-wrap: wrap;
+    }
+    .search-form input[type="text"] {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+    /* 게시판 테이블 */
+    .board-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+    .board-table th,
+    .board-table td {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    /* 게시글 작성 및 수정 */
+    .write-container,
+    .view-container {
+        margin: 12px auto;
+    }
+    .write-card,
+    .view-card,
+    .comment-section {
+        padding: 26px;
+    }
+    /* 마이페이지 */
+    .mypage-container {
+        margin: 0 auto;
+    }
+    .mypage-section {
+        padding: 22px;
+    }
+}
+
+/* =================================
+   스마트폰 반응형 디자인
+================================= */
+
+@media (max-width: 480px) {
+    body {
+        padding: 16px 10px;
+    }
+    /* 로그인 및 결과 페이지 */
+    .login-container {
+        min-height: calc(100vh - 32px);
+    }
+    .login-card {
+        padding: 28px 20px;
+    }
+    .login-header h1 {
+        font-size: 24px;
+    }
+    /* 게시판 */
+    .board-container {
+        margin: 5px auto;
+        padding: 20px 14px;
+        border-radius: var(--radius-medium);
+        overflow-x: visible;
+    }
+    .board-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .board-header h1 {
+        font-size: 23px;
+    }
+    .header-links {
+        gap: 14px;
+        font-size: 14px;
+    }
+    .search-form {
+        gap: 7px;
+    }
+    .search-form input[type="text"] {
+        flex-basis: 100%;
+    }
+    .search-form select {
+        max-width: 100%;
+    }
+    .sort-form {
+        font-size: 14px;
+    }
+    /* 게시판 테이블 모바일 최적화 */
+    .board-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+        font-size: 13px;
+    }
+    /* 작성일과 조회 열 숨기기 */
+    .board-table th:nth-child(4),
+    .board-table td:nth-child(4),
+    .board-table th:nth-child(5),
+    .board-table td:nth-child(5) {
+        display: none;
+    }
+    /* 남은 3개 열 너비 조정 */
+    .board-table th:nth-child(1),
+    .board-table td:nth-child(1) {
+        width: 20%;
+    }
+    .board-table th:nth-child(2),
+    .board-table td:nth-child(2) {
+        width: 27%;
+    }
+    .board-table th:nth-child(3),
+    .board-table td:nth-child(3) {
+        width: 53%;
+    }
+    .board-table th,
+    .board-table td {
+        padding: 10px 5px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    /* 글쓰기 및 수정 */
+    .write-card {
+        padding: 22px 16px;
+    }
+    .write-header h1 {
+        font-size: 24px;
+    }
+    .write-actions {
+        gap: 8px;
+    }
+    /* 게시글 상세보기 및 댓글 */
+    .view-card,
+    .comment-section {
+        padding: 22px 16px;
+    }
+    .view-header h1 {
+        font-size: 24px;
+    }
+    .post-title h2 {
+        font-size: 20px;
+    }
+    .post-info {
+        gap: 10px;
+        padding: 12px;
+    }
+    .reaction-button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    .post-actions {
+        gap: 8px;
+    }
+    .list-link {
+        margin-left: 0;
+    }
+    /* 마이페이지 */
+    .mypage-section {
+        padding: 18px 12px;
+    }
+    .mypage-section h2 {
+        font-size: 18px;
+    }
     .mypage-table {
+        font-size: 12px;
+    }
+    .mypage-table th,
+    .mypage-table td {
+        padding: 10px 7px;
+    }
+    .post-list-table {
         min-width: 480px;
     }
 }
